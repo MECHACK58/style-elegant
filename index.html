@@ -1,0 +1,618 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STYLE ÉLÉGANT</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090909;color:white;
+ font-family:Arial,sans-serif
+}
+header{
+ background:#111;padding:20px 10px;
+ text-align:center;border-bottom:2px solid #c9a646
+}
+header h1{color:#d8b85b;margin:0;letter-spacing:3px}
+header p{color:#ddd}
+nav{
+ display:flex;overflow-x:auto;gap:8px;
+ padding:12px;background:#151515
+}
+nav button{
+ flex-shrink:0;border:1px solid #c9a646;
+ background:#222;color:white;padding:11px 16px;
+ border-radius:20px;font-weight:bold
+}
+nav button.active{background:#c9a646;color:#111}
+main{padding:12px}
+h2{text-align:center;color:#d8b85b}
+.publish,.panel{
+ background:#171717;border:1px solid #806b35;
+ border-radius:12px;padding:15px;margin-bottom:18px
+}
+.publish input,.publish select,.publish textarea,
+.panel input,.panel textarea{
+ width:100%;padding:12px;margin:7px 0;
+ border:1px solid #777;border-radius:7px;
+ background:#252525;color:white;font-size:15px
+}
+.primary{
+ width:100%;padding:13px;border:0;border-radius:7px;
+ background:#c9a646;color:#111;font-weight:bold;
+ font-size:16px;margin-top:8px
+}
+#gallery{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:12px
+}
+.post{
+ background:#171717;border:1px solid #514323;
+ border-radius:10px;overflow:hidden
+}
+.post img,.post video{
+ width:100%;height:230px;object-fit:cover;
+ display:block;cursor:pointer
+}
+.post-info{padding:10px}
+.post-info h3{color:#e0c36e;font-size:16px}
+.post-info p{color:#ddd;font-size:13px;line-height:1.5}
+.actions{
+ display:flex;justify-content:space-around;
+ flex-wrap:wrap;border-top:1px solid #444;padding:8px
+}
+.actions button{
+ background:transparent;border:0;color:white;
+ font-size:17px;padding:6px
+}
+.actions span{display:block;font-size:11px}
+.comment-area{padding:8px;border-top:1px solid #444}
+.comment-area input{
+ width:100%;padding:9px;background:#292929;
+ color:white;border:1px solid #555;border-radius:6px
+}
+.comment-area button{
+ margin-top:6px;padding:8px;background:#c9a646;
+ border:0;border-radius:5px
+}
+.comments{font-size:12px;color:#ddd}
+.empty{
+ grid-column:1/-1;text-align:center;color:#aaa;padding:35px
+}
+.advert{
+ border:1px dashed #c9a646;
+ background:#171717;text-align:center;
+ padding:18px;margin:18px 0;border-radius:10px;
+ color:#d8b85b
+}
+.status-list{
+ display:flex;gap:12px;overflow-x:auto;padding:10px 0
+}
+.status-item{
+ min-width:100px;text-align:center;color:#e0c36e;
+ font-size:12px
+}
+.status-item img,.status-item video{
+ width:90px;height:120px;object-fit:cover;
+ border-radius:10px;border:2px solid #c9a646
+}
+.photo-viewer{
+ display:none;position:fixed;inset:0;
+ background:#000e;z-index:9999;
+ align-items:center;justify-content:center;padding:15px
+}
+.photo-viewer.show{display:flex}
+.photo-viewer img,.photo-viewer video{
+ max-width:100%;max-height:85vh
+}
+.photo-close{
+ position:absolute;top:15px;right:15px;
+ background:#c9a646;border:0;border-radius:50%;
+ width:45px;height:45px;font-size:25px
+}
+footer{text-align:center;padding:20px;color:#999;font-size:12px}
+small{color:#aaa}
+@media(max-width:380px){
+ #gallery{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<div class="photo-viewer" id="viewer" onclick="closeViewer(event)">
+ <button class="photo-close" onclick="closeViewer(event)">×</button>
+ <img id="bigImage" style="display:none">
+ <video id="bigVideo" controls style="display:none"></video>
+</div>
+
+<header>
+ <h1>STYLE ÉLÉGANT</h1>
+ <p>La beauté des couleurs et l'élégance africaine</p>
+</header>
+
+<nav id="categories">
+ <button class="active" onclick="changeCategory('Tous',this)">Tous</button>
+ <button onclick="changeCategory('Homme',this)">Homme</button>
+ <button onclick="changeCategory('Femme',this)">Femme</button>
+ <button onclick="changeCategory('Fille',this)">Fille</button>
+ <button onclick="changeCategory('Fils',this)">Fils</button>
+ <button onclick="changeCategory('Enfant',this)">Enfant</button>
+</nav>
+
+<main>
+
+<h2 id="galleryTitle">Toutes les tenues</h2>
+
+<!-- PUBLICITÉ -->
+<div class="advert">
+ <h3>ESPACE PUBLICITAIRE</h3>
+ <p>Présentez vos produits et vos marques sur STYLE ÉLÉGANT.</p>
+ <small>Espace réservé aux annonces publicitaires.</small>
+</div>
+
+<!-- STATUTS -->
+<section class="panel">
+ <h3 style="color:#d8b85b">Statuts</h3>
+ <div class="status-list" id="statuses"></div>
+
+ <input type="file" id="statusFile" accept="image/*,video/*">
+ <textarea id="statusText" placeholder="Écris ton statut..."></textarea>
+ <button class="primary" onclick="publishStatus()">PUBLIER UN STATUT</button>
+</section>
+
+<!-- PUBLICATIONS -->
+<section class="publish">
+ <h3 style="color:#d8b85b">Publier une tenue</h3>
+
+ <input type="file" id="photo" accept="image/*">
+
+ <input id="name" placeholder="Nom de la tenue">
+
+ <select id="category">
+  <option>Homme</option>
+  <option>Femme</option>
+  <option>Fille</option>
+  <option>Fils</option>
+  <option>Enfant</option>
+ </select>
+
+ <input id="colors" placeholder="Couleurs de la tenue">
+
+ <textarea id="description" rows="3"
+ placeholder="Description de la tenue"></textarea>
+
+ <textarea id="advice" rows="3"
+ placeholder="Conseil, occasion, moment et lieu pour porter cette tenue"></textarea>
+
+ <button class="primary" onclick="publishPhoto()">
+ PUBLIER LA PHOTO
+ </button>
+</section>
+
+<section id="gallery"></section>
+
+</main>
+
+<footer>
+ STYLE ÉLÉGANT — L'élégance commence avec les bonnes associations.
+</footer>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
+
+<script>
+
+// CONFIGURATION FIREBASE
+const firebaseConfig = {
+ apiKey:"AIzaSyAl8sTQGcg6AU5tZD4wp--1gnxjjO5fBeQ",
+ authDomain:"style-chic-f18a2.firebaseapp.com",
+ projectId:"style-chic-f18a2",
+ storageBucket:"style-chic-f18a2.firebasestorage.app",
+ messagingSenderId:"663514982685",
+ appId:"1:663514982685:web:64ca36c3ca7f93bae699f4",
+ measurementId:"G-L3HETR5HKP"
+};
+
+let db=null,storage=null,auth=null;
+let online=false;
+let uid=null;
+let currentCategory="Tous";
+let cloudPosts=[];
+let cloudStatuses=[];
+
+// ANCIENNES PHOTOS CONSERVÉES
+let posts=[];
+try{
+ posts=JSON.parse(localStorage.getItem("styleElegantPostsV3"))||[];
+}catch(e){posts=[]}
+
+function savePosts(){
+ localStorage.setItem("styleElegantPostsV3",JSON.stringify(posts));
+}
+
+function safe(value){
+ return String(value||"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+// CONNEXION FIREBASE
+async function startFirebase(){
+ try{
+  firebase.initializeApp(firebaseConfig);
+  auth=firebase.auth();
+  db=firebase.firestore();
+  storage=firebase.storage();
+
+  await auth.signInAnonymously();
+
+  uid=auth.currentUser.uid;
+  online=true;
+
+  document.getElementById("galleryTitle").textContent=
+  "STYLE ÉLÉGANT — En ligne";
+
+  listenPosts();
+  listenStatuses();
+
+ }catch(error){
+  console.error(error);
+  alert("Connexion Firebase impossible. Vérifie les services Firebase et ta connexion Internet.");
+ }
+}
+
+// ÉCOUTER LES PUBLICATIONS
+function listenPosts(){
+ db.collection("publications").limit(100).onSnapshot(snapshot=>{
+  cloudPosts=snapshot.docs.map(doc=>({
+   ...doc.data(),id:doc.id,source:"cloud"
+  }));
+  render();
+ },error=>console.error(error));
+}
+
+// ÉCOUTER LES STATUTS
+function listenStatuses(){
+ db.collection("statuts").limit(50).onSnapshot(snapshot=>{
+  cloudStatuses=snapshot.docs.map(doc=>({
+   ...doc.data(),id:doc.id
+  }));
+  renderStatuses();
+ },error=>console.error(error));
+}
+
+// CATÉGORIES
+function changeCategory(category,button){
+ currentCategory=category;
+ document.querySelectorAll("#categories button").forEach(b=>
+  b.classList.remove("active")
+ );
+ button.classList.add("active");
+ document.getElementById("galleryTitle").textContent=
+ category==="Tous"?"Toutes les tenues":"Galerie "+category;
+ render();
+}
+
+// AFFICHAGE DES PUBLICATIONS
+function render(){
+ const gallery=document.getElementById("gallery");
+
+ const local=posts.map((p,i)=>({...p,source:"local",localIndex:i}));
+
+ const all=[...cloudPosts,...local].filter(p=>
+  currentCategory==="Tous"||p.category===currentCategory
+ );
+
+ all.sort((a,b)=>{
+  const ta=a.createdAt?.toMillis?.()||0;
+  const tb=b.createdAt?.toMillis?.()||0;
+  return tb-ta;
+ });
+
+ if(!all.length){
+  gallery.innerHTML='<div class="empty">Aucune publication pour le moment.</div>';
+  return;
+ }
+
+ gallery.innerHTML=all.map(p=>{
+  const id=p.source==="local"?p.localIndex:p.id;
+  const likes=Array.isArray(p.likedBy)?p.likedBy.length:(p.likes||0);
+
+  return `
+  <article class="post">
+   <img src="${safe(p.image)}"
+    onclick="openMedia('${p.source}','${id}','image')">
+
+   <div class="post-info">
+    <h3>${safe(p.name)}</h3>
+    <p><b>Catégorie :</b> ${safe(p.category)}</p>
+    <p><b>Couleurs :</b> ${safe(p.colors)}</p>
+    <p><b>Description :</b> ${safe(p.description)}</p>
+    <p><b>Conseil :</b> ${safe(p.advice)}</p>
+   </div>
+
+   <div class="actions">
+    <button onclick="likePost('${p.source}','${id}')">
+     ❤️ <span>${likes} J'aime</span>
+    </button>
+    <button onclick="focusComment('${p.source}','${id}')">
+     💬 <span>Commenter</span>
+    </button>
+    <button onclick="sharePost('${p.source}','${id}')">
+     ↗️ <span>Partager</span>
+    </button>
+   </div>
+
+   <div class="comment-area">
+    <input id="comment-${p.source}-${id}"
+     placeholder="Écrire un commentaire...">
+    <button onclick="addComment('${p.source}','${id}')">Envoyer</button>
+    <div id="comments-${p.source}-${id}" class="comments">
+     ${(p.comments||[]).map(c=>'<p>💬 '+safe(c)+'</p>').join("")}
+    </div>
+   </div>
+  </article>`;
+ }).join("");
+}
+
+// PUBLIER UNE TENUE
+async function publishPhoto(){
+ const file=document.getElementById("photo").files[0];
+ const name=document.getElementById("name").value.trim();
+ const category=document.getElementById("category").value;
+ const colors=document.getElementById("colors").value.trim();
+ const description=document.getElementById("description").value.trim();
+ const advice=document.getElementById("advice").value.trim();
+
+ if(!file||!name){
+  alert("Choisis une photo et donne un nom à ta tenue.");
+  return;
+ }
+
+ if(!online){
+  alert("Firebase n'est pas connecté. Impossible de publier en ligne.");
+  return;
+ }
+
+ if(file.size>5*1024*1024){
+  alert("Choisis une photo de moins de 5 Mo.");
+  return;
+ }
+
+ try{
+  const path="publications/"+uid+"/"+Date.now()+"_"+file.name;
+  const ref=storage.ref(path);
+  await ref.put(file);
+  const image=await ref.getDownloadURL();
+
+  await db.collection("publications").add({
+   image,name,category,colors,description,advice,
+   userId:uid,
+   likedBy:[],
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+
+  document.getElementById("photo").value="";
+  document.getElementById("name").value="";
+  document.getElementById("colors").value="";
+  document.getElementById("description").value="";
+  document.getElementById("advice").value="";
+
+  alert("Ta tenue est publiée en ligne !");
+ }catch(error){
+  console.error(error);
+  alert("Publication impossible : "+error.message);
+ }
+}
+
+// J'AIME
+async function likePost(source,id){
+ if(source==="local"){
+  posts[id].likes=(posts[id].likes||0)+1;
+  savePosts();
+  render();
+  return;
+ }
+
+ if(!online)return;
+
+ try{
+  const ref=db.collection("publications").doc(id);
+  const doc=await ref.get();
+  const liked=doc.data().likedBy||[];
+
+  await ref.update({
+   likedBy:liked.includes(uid)
+    ?firebase.firestore.FieldValue.arrayRemove(uid)
+    :firebase.firestore.FieldValue.arrayUnion(uid)
+  });
+ }catch(e){alert("Impossible d'aimer cette publication.");}
+}
+
+// COMMENTAIRES
+function focusComment(source,id){
+ document.getElementById("comment-"+source+"-"+id)?.focus();
+}
+
+async function addComment(source,id){
+ const input=document.getElementById("comment-"+source+"-"+id);
+ const value=input.value.trim();
+ if(!value)return;
+
+ if(source==="local"){
+  posts[id].comments=posts[id].comments||[];
+  posts[id].comments.push(value);
+  savePosts();
+  render();
+  return;
+ }
+
+ if(!online)return;
+
+ try{
+  await db.collection("publications").doc(id)
+   .collection("commentaires").add({
+    text:value,userId:uid,
+    createdAt:firebase.firestore.FieldValue.serverTimestamp()
+   });
+  input.value="";
+  loadComments(id);
+ }catch(e){alert("Impossible d'envoyer le commentaire.");}
+}
+
+async function loadComments(id){
+ const box=document.getElementById("comments-cloud-"+id);
+ if(!box)return;
+ try{
+  const snap=await db.collection("publications").doc(id)
+   .collection("commentaires").orderBy("createdAt").limit(50).get();
+  box.innerHTML=snap.docs.map(d=>
+   "<p>💬 "+safe(d.data().text)+"</p>"
+  ).join("");
+ }catch(e){}
+}
+
+// PARTAGER
+async function sharePost(source,id){
+ const p=source==="local"?posts[id]:cloudPosts.find(x=>x.id===id);
+ if(!p)return;
+
+ const text=p.name+"\nCouleurs : "+p.colors+"\n"+p.description;
+
+ if(navigator.share){
+  try{await navigator.share({title:p.name,text});}catch(e){}
+ }else{
+  try{
+   await navigator.clipboard.writeText(text);
+   alert("Description copiée !");
+  }catch(e){alert(text);}
+ }
+}
+
+// STATUTS
+async function publishStatus(){
+ const file=document.getElementById("statusFile").files[0];
+ const text=document.getElementById("statusText").value.trim();
+
+ if(!file&&!text){
+  alert("Ajoute une photo, une vidéo ou un texte.");
+  return;
+ }
+
+ if(!online){
+  alert("Firebase n'est pas connecté.");
+  return;
+ }
+
+ if(file&&file.size>20*1024*1024){
+  alert("Le fichier doit faire moins de 20 Mo.");
+  return;
+ }
+
+ try{
+  let url="",type="text";
+
+  if(file){
+   type=file.type.startsWith("video/")?"video":"image";
+   const ref=storage.ref("statuts/"+uid+"/"+Date.now()+"_"+file.name);
+   await ref.put(file);
+   url=await ref.getDownloadURL();
+  }
+
+  await db.collection("statuts").add({
+   text,url,type,userId:uid,
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+
+  document.getElementById("statusFile").value="";
+  document.getElementById("statusText").value="";
+  alert("Statut publié !");
+ }catch(e){
+  alert("Impossible de publier le statut : "+e.message);
+ }
+}
+
+function renderStatuses(){
+ const box=document.getElementById("statuses");
+ box.innerHTML=cloudStatuses.map(s=>`
+  <div class="status-item" onclick="openStatus('${s.id}')">
+   ${s.type==="video"
+    ?'<div>▶️ Vidéo</div>'
+    :s.url?'<img src="'+safe(s.url)+'">':'<div>📝 Texte</div>'}
+   <p>${safe(s.text)}</p>
+  </div>
+ `).join("");
+}
+
+function openStatus(id){
+ const s=cloudStatuses.find(x=>x.id===id);
+ if(!s)return;
+ if(s.url){
+  openDirect(s.url,s.type);
+ }else{
+  alert(s.text);
+ }
+}
+
+// AGRANDIR LES PHOTOS
+function openDirect(url,type){
+ const viewer=document.getElementById("viewer");
+ const img=document.getElementById("bigImage");
+ const video=document.getElementById("bigVideo");
+
+ img.style.display="none";
+ video.style.display="none";
+
+ if(type==="video"){
+  video.src=url;
+  video.style.display="block";
+ }else{
+  img.src=url;
+  img.style.display="block";
+ }
+
+ viewer.classList.add("show");
+ document.body.style.overflow="hidden";
+}
+
+function openMedia(source,id,type){
+ if(source==="local"){
+  openDirect(posts[id].image,"image");
+ }else{
+  const p=cloudPosts.find(x=>x.id===id);
+  if(p)openDirect(p.image,"image");
+ }
+}
+
+function closeViewer(e){
+ if(e.target.id==="bigImage"||e.target.id==="bigVideo")return;
+ document.getElementById("viewer").classList.remove("show");
+ document.getElementById("bigImage").src="";
+ document.getElementById("bigVideo").pause();
+ document.getElementById("bigVideo").src="";
+ document.body.style.overflow="";
+}
+
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"){
+  document.getElementById("viewer").classList.remove("show");
+  document.getElementById("bigVideo").pause();
+  document.body.style.overflow="";
+ }
+});
+
+// AFFICHER LES ANCIENNES PHOTOS
+render();
+startFirebase();
+
+</script>
+</body>
+</html>
